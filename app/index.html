@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thali Express — order food online</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#" class="brand" id="nav-home" aria-label="Thali Express home">🍛 Thali Express</a>
+    <button id="nav-cart" class="cart-btn" aria-label="Open cart">
+      Cart <span id="cart-badge" class="badge" aria-label="Items in cart">0</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- Menu -->
+    <section id="view-menu" aria-labelledby="menu-title">
+      <h1 id="menu-title">Today's menu</h1>
+      <div class="toolbar">
+        <label class="field grow">
+          <span>Search dishes</span>
+          <input id="search" type="search" placeholder="e.g. biryani" autocomplete="off">
+        </label>
+        <label class="check">
+          <input id="veg-only" type="checkbox"> <span>Veg only</span>
+        </label>
+      </div>
+      <p id="menu-count" class="muted" aria-live="polite"></p>
+      <ul id="menu-list" class="menu" aria-label="Dishes"></ul>
+    </section>
+
+    <!-- Cart -->
+    <section id="view-cart" hidden aria-labelledby="cart-title">
+      <h1 id="cart-title">Your cart</h1>
+      <p id="cart-empty" class="muted">Your cart is empty.</p>
+      <ul id="cart-list" class="cart" aria-label="Cart items"></ul>
+
+      <div class="coupon">
+        <label class="field grow">
+          <span>Coupon code</span>
+          <input id="coupon" type="text" autocomplete="off">
+        </label>
+        <button id="apply-coupon" class="secondary">Apply</button>
+      </div>
+      <p id="coupon-msg" class="msg" role="status"></p>
+
+      <dl class="summary" aria-label="Order summary">
+        <div><dt>Subtotal</dt><dd id="sum-subtotal">₹0</dd></div>
+        <div><dt>Discount</dt><dd id="sum-discount">−₹0</dd></div>
+        <div><dt>Delivery fee</dt><dd id="sum-delivery">₹0</dd></div>
+        <div class="total"><dt>Total</dt><dd id="sum-total">₹0</dd></div>
+      </dl>
+
+      <div class="actions">
+        <button id="back-to-menu" class="secondary">Add more dishes</button>
+        <button id="to-checkout" class="primary">Proceed to checkout</button>
+      </div>
+    </section>
+
+    <!-- Checkout -->
+    <section id="view-checkout" hidden aria-labelledby="checkout-title">
+      <h1 id="checkout-title">Delivery details</h1>
+      <form id="checkout-form" novalidate>
+        <label class="field">
+          <span>Full name</span>
+          <input id="f-name" name="name" type="text" autocomplete="off">
+          <em id="e-name" class="error" role="alert"></em>
+        </label>
+        <label class="field">
+          <span>Phone number</span>
+          <input id="f-phone" name="phone" type="text" inputmode="numeric" autocomplete="off">
+          <em id="e-phone" class="error" role="alert"></em>
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input id="f-email" name="email" type="text" autocomplete="off">
+          <em id="e-email" class="error" role="alert"></em>
+        </label>
+        <label class="field">
+          <span>Pincode</span>
+          <input id="f-pincode" name="pincode" type="text" inputmode="numeric" autocomplete="off">
+          <em id="e-pincode" class="error" role="alert"></em>
+        </label>
+        <p class="pay">Amount to pay: <strong id="checkout-total">₹0</strong></p>
+        <div class="actions">
+          <button type="button" id="back-to-cart" class="secondary">Back to cart</button>
+          <button type="submit" id="place-order" class="primary">Place order</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Confirmation -->
+    <section id="view-done" hidden aria-labelledby="done-title">
+      <h1 id="done-title">Order placed 🎉</h1>
+      <p>Order number: <strong id="order-no"></strong></p>
+      <p>Delivering to: <span id="order-to"></span></p>
+      <ul id="order-items" class="plain" aria-label="Ordered items"></ul>
+      <p class="pay">Total paid: <strong id="order-total"></strong></p>
+      <button id="new-order" class="primary">Back to menu</button>
+    </section>
+  </main>
+
+  <footer class="muted">Thali Express · demo ordering app</footer>
+  <script src="app.js"></script>
+</body>
+</html>

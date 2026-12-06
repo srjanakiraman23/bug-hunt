@@ -1,0 +1,12 @@
+{
+  "name": "bug-hunt",
+  "version": "1.0.0",
+  "description": "A Claude Code skill that tests a web app against a user story and writes the bug report.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "report": "node scripts/build-report.mjs"
+  },
+  "license": "MIT"
+}

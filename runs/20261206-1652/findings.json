@@ -1,0 +1,1471 @@
+{
+  "title": "Bug hunt: Order food from Thali Express",
+  "story": "stories/order-food.md",
+  "url": "http://localhost:4173",
+  "startedAt": "2026-12-06T16:52:48+05:30",
+  "finishedAt": "2026-12-06T17:00:13+05:30",
+  "browser": "Playwright MCP (browser_navigate, browser_click, browser_type, browser_fill_form, browser_snapshot, browser_take_screenshot; browser_evaluate only to read visible page text)",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1a",
+      "text": "The menu lists all 9 dishes."
+    },
+    {
+      "id": "AC1b",
+      "text": "Each dish shows its name, its price in rupees and a veg or non-veg mark."
+    },
+    {
+      "id": "AC2a",
+      "text": "Typing in \"Search dishes\" filters the menu by dish name."
+    },
+    {
+      "id": "AC2b",
+      "text": "The search ignores upper and lower case."
+    },
+    {
+      "id": "AC2c",
+      "text": "When nothing matches, the page says \"No dishes found.\""
+    },
+    {
+      "id": "AC3",
+      "text": "Ticking \"Veg only\" hides every dish that is not vegetarian. Egg dishes are not vegetarian."
+    },
+    {
+      "id": "AC4a",
+      "text": "\"Add\" puts one of that dish in the cart."
+    },
+    {
+      "id": "AC4b",
+      "text": "Adding the same dish again raises its quantity."
+    },
+    {
+      "id": "AC4c",
+      "text": "The cart badge in the header shows the total quantity of all dishes in the cart."
+    },
+    {
+      "id": "AC5a",
+      "text": "In the cart, \"+\" raises a dish's quantity by one"
+    },
+    {
+      "id": "AC5b",
+      "text": "\"−\" lowers it by one."
+    },
+    {
+      "id": "AC5c",
+      "text": "Quantity never goes below 1: pressing \"−\" at quantity 1 removes the dish."
+    },
+    {
+      "id": "AC5d",
+      "text": "\"Remove\" deletes the dish from the cart."
+    },
+    {
+      "id": "AC6",
+      "text": "Subtotal is the sum of price × quantity for every dish in the cart. It updates straight away after every cart change."
+    },
+    {
+      "id": "AC7a",
+      "text": "Delivery costs ₹40."
+    },
+    {
+      "id": "AC7b",
+      "text": "Delivery is free when the subtotal is ₹500 or more."
+    },
+    {
+      "id": "AC8a",
+      "text": "The coupon code WELCOME10 takes 10% off the subtotal."
+    },
+    {
+      "id": "AC8b",
+      "text": "A coupon can be applied only once per order."
+    },
+    {
+      "id": "AC8c",
+      "text": "Any other code shows \"Invalid coupon code\" and changes nothing."
+    },
+    {
+      "id": "AC9",
+      "text": "Total = subtotal − discount + delivery fee."
+    },
+    {
+      "id": "AC10a",
+      "text": "All four fields are required and are checked when the customer presses \"Place order\". An order is not placed while any field is wrong. Each error appears under its own field"
+    },
+    {
+      "id": "AC10b",
+      "text": "Full name: must not be blank or only spaces → \"Name is required\""
+    },
+    {
+      "id": "AC10c",
+      "text": "Phone number: exactly 10 digits → \"Enter a 10-digit phone number\""
+    },
+    {
+      "id": "AC10d",
+      "text": "Email: a valid email address such as name@example.com → \"Enter a valid email address\""
+    },
+    {
+      "id": "AC10e",
+      "text": "Pincode: exactly 6 digits → \"Enter a 6-digit pincode\""
+    },
+    {
+      "id": "AC11",
+      "text": "After a successful order the customer sees an order number, the dishes ordered with quantities, and a \"Total paid\" equal to the total shown at checkout."
+    },
+    {
+      "id": "AC12",
+      "text": "After an order is placed, the cart is empty and the cart badge shows 0."
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-01",
+      "ac": [
+        "AC1a"
+      ],
+      "type": "happy",
+      "title": "Menu lists 9 dishes",
+      "steps": [
+        "Open http://localhost:4173",
+        "Count the dishes"
+      ],
+      "expected": "Exactly 9 dishes",
+      "actual": "Counter says \"9 dishes\"; 9 listed: Paneer Butter Masala, Dal Tadka, Masala Dosa, Veg Biryani, Chicken Biryani, Butter Chicken, Egg Curry, Gulab Jamun, Masala Chai",
+      "status": "pass"
+    },
+    {
+      "id": "TC-02",
+      "ac": [
+        "AC1b"
+      ],
+      "type": "happy",
+      "title": "Every dish has name, rupee price and veg/non-veg mark",
+      "steps": [
+        "Open http://localhost:4173",
+        "Read each dish"
+      ],
+      "expected": "All 9 show a name, a ₹ price and a veg or non-veg mark",
+      "actual": "All 9 show name, ₹ price (₹250, ₹150, ₹120, ₹200, ₹280, ₹300, ₹180, ₹80, ₹30) and a mark; Chicken Biryani, Butter Chicken, Egg Curry are \"Non-veg\", the other six \"Veg\"",
+      "status": "pass"
+    },
+    {
+      "id": "TC-03",
+      "ac": [
+        "AC2a"
+      ],
+      "type": "happy",
+      "title": "Search filters by dish name",
+      "steps": [
+        "Open http://localhost:4173",
+        "Type \"Biryani\" in Search dishes"
+      ],
+      "expected": "Only dishes whose name contains \"Biryani\"",
+      "actual": "\"2 dishes\": Veg Biryani, Chicken Biryani",
+      "status": "pass"
+    },
+    {
+      "id": "TC-04",
+      "ac": [
+        "AC2b"
+      ],
+      "type": "boundary",
+      "title": "Search in UPPER CASE",
+      "steps": [
+        "Open http://localhost:4173",
+        "Type \"BIRYANI\" in Search dishes"
+      ],
+      "expected": "Same two dishes as \"Biryani\" (search ignores case)",
+      "actual": "\"No dishes found.\" and an empty list",
+      "status": "fail",
+      "screenshot": "shots/TC-04.png"
+    },
+    {
+      "id": "TC-05",
+      "ac": [
+        "AC2b"
+      ],
+      "type": "boundary",
+      "title": "Search in mixed / lower case",
+      "steps": [
+        "Open http://localhost:4173",
+        "Type \"bIrYaNi\" in Search dishes",
+        "Type \"biryani\" in Search dishes"
+      ],
+      "expected": "Same two dishes as \"Biryani\" (search ignores case)",
+      "actual": "\"No dishes found.\" for \"bIrYaNi\" and for all-lowercase \"biryani\"",
+      "status": "fail",
+      "screenshot": "shots/TC-05.png"
+    },
+    {
+      "id": "TC-06",
+      "ac": [
+        "AC2c"
+      ],
+      "type": "copy",
+      "title": "No-match message",
+      "steps": [
+        "Open http://localhost:4173",
+        "Type \"zzzz\" in Search dishes"
+      ],
+      "expected": "Page says \"No dishes found.\" and lists no dish",
+      "actual": "\"No dishes found.\"; list empty",
+      "status": "pass"
+    },
+    {
+      "id": "TC-07",
+      "ac": [
+        "AC2a"
+      ],
+      "type": "state",
+      "title": "Clearing the search restores the menu",
+      "steps": [
+        "Open http://localhost:4173",
+        "Type \"zzzz\"",
+        "Clear the box"
+      ],
+      "expected": "All 9 dishes are back",
+      "actual": "\"9 dishes\", all nine listed",
+      "status": "pass"
+    },
+    {
+      "id": "TC-08",
+      "ac": [
+        "AC2a"
+      ],
+      "type": "negative",
+      "title": "Search by letters from the middle of a name",
+      "steps": [
+        "Open http://localhost:4173",
+        "Type \"sal\""
+      ],
+      "expected": "Dishes whose name contains \"sal\"",
+      "actual": "\"3 dishes\": Paneer Butter Masala, Masala Dosa, Masala Chai",
+      "status": "pass"
+    },
+    {
+      "id": "TC-09",
+      "ac": [
+        "AC2a"
+      ],
+      "type": "negative",
+      "title": "Search matches the name only, not the price",
+      "steps": [
+        "Open http://localhost:4173",
+        "Type \"250\" (price of Paneer Butter Masala)"
+      ],
+      "expected": "Filtering is by dish name, so no dish matches",
+      "actual": "\"No dishes found.\"",
+      "status": "pass"
+    },
+    {
+      "id": "TC-10",
+      "ac": [
+        "AC3"
+      ],
+      "type": "happy",
+      "title": "Veg only leaves only veg dishes",
+      "steps": [
+        "Open http://localhost:4173",
+        "Tick \"Veg only\""
+      ],
+      "expected": "Only the six dishes marked Veg remain",
+      "actual": "\"7 dishes\": the six Veg dishes plus Egg Curry (marked Non-veg). Chicken Biryani and Butter Chicken are hidden",
+      "status": "fail",
+      "screenshot": "shots/TC-11.png"
+    },
+    {
+      "id": "TC-11",
+      "ac": [
+        "AC3"
+      ],
+      "type": "boundary",
+      "title": "Egg dishes are hidden by Veg only",
+      "steps": [
+        "Open http://localhost:4173",
+        "Tick \"Veg only\"",
+        "Look for Egg Curry"
+      ],
+      "expected": "Egg Curry is not listed (\"Egg dishes are not vegetarian\")",
+      "actual": "Egg Curry ₹180, marked \"Non-veg\", is still listed; counter says \"7 dishes\"",
+      "status": "fail",
+      "screenshot": "shots/TC-11.png"
+    },
+    {
+      "id": "TC-12",
+      "ac": [
+        "AC3"
+      ],
+      "type": "state",
+      "title": "Unticking Veg only restores the menu",
+      "steps": [
+        "Open http://localhost:4173",
+        "Tick \"Veg only\"",
+        "Untick it"
+      ],
+      "expected": "All 9 dishes are back",
+      "actual": "\"9 dishes\", all nine listed",
+      "status": "pass"
+    },
+    {
+      "id": "TC-13",
+      "ac": [
+        "AC2a",
+        "AC3"
+      ],
+      "type": "state",
+      "title": "Search and Veg only together",
+      "steps": [
+        "Open http://localhost:4173",
+        "Tick \"Veg only\"",
+        "Type \"Biryani\""
+      ],
+      "expected": "Only Veg Biryani",
+      "actual": "\"1 dishes\": Veg Biryani",
+      "status": "pass"
+    },
+    {
+      "id": "TC-14",
+      "ac": [
+        "AC4a"
+      ],
+      "type": "happy",
+      "title": "Add puts one of the dish in the cart",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Dal Tadka",
+        "Click Cart"
+      ],
+      "expected": "Cart shows Dal Tadka, quantity 1",
+      "actual": "Cart: Dal Tadka, quantity 1, line ₹150",
+      "status": "pass"
+    },
+    {
+      "id": "TC-15",
+      "ac": [
+        "AC4b"
+      ],
+      "type": "state",
+      "title": "Adding the same dish again raises its quantity",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Dal Tadka twice",
+        "Click Cart"
+      ],
+      "expected": "One Dal Tadka line with quantity 2",
+      "actual": "One line: Dal Tadka, quantity 2, ₹300",
+      "status": "pass"
+    },
+    {
+      "id": "TC-16",
+      "ac": [
+        "AC4c"
+      ],
+      "type": "consistency",
+      "title": "Badge shows total quantity across dishes",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Dal Tadka twice",
+        "Click Add on Masala Chai once",
+        "Read the cart badge"
+      ],
+      "expected": "Badge shows 3",
+      "actual": "Badge shows 2 (it showed 1 after the two Dal Tadka adds). Cart has Dal Tadka × 2 and Masala Chai × 1",
+      "status": "fail",
+      "screenshot": "shots/TC-16.png"
+    },
+    {
+      "id": "TC-17",
+      "ac": [
+        "AC4c"
+      ],
+      "type": "boundary",
+      "title": "Badge starts at 0",
+      "steps": [
+        "Open http://localhost:4173",
+        "Read the cart badge"
+      ],
+      "expected": "Badge shows 0",
+      "actual": "Badge shows 0",
+      "status": "pass"
+    },
+    {
+      "id": "TC-18",
+      "ac": [
+        "AC4c"
+      ],
+      "type": "consistency",
+      "title": "Badge follows + and − in the cart",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Dal Tadka",
+        "Click Cart",
+        "Press \"+\" twice (quantity 3)",
+        "Press \"−\" once (quantity 2)",
+        "Read the badge after each press"
+      ],
+      "expected": "Badge 1 → 2 → 3 → 2",
+      "actual": "Badge stayed at 1 the whole time while the quantity went 1 → 2 → 3 → 2",
+      "status": "fail",
+      "screenshot": "shots/TC-16.png"
+    },
+    {
+      "id": "TC-19",
+      "ac": [
+        "AC4a"
+      ],
+      "type": "consistency",
+      "title": "Cart names and prices match the menu",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add once on each of the 9 dishes",
+        "Click Cart"
+      ],
+      "expected": "Each cart line has the menu name and price",
+      "actual": "All 9 lines match the menu (₹250, ₹150, ₹120, ₹200, ₹280, ₹300, ₹180, ₹80, ₹30); subtotal ₹1590",
+      "status": "pass"
+    },
+    {
+      "id": "TC-20",
+      "ac": [
+        "AC5a"
+      ],
+      "type": "happy",
+      "title": "\"+\" raises quantity by one",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka",
+        "Click Cart",
+        "Press \"+\""
+      ],
+      "expected": "Quantity 2",
+      "actual": "Quantity 2, line ₹300",
+      "status": "pass"
+    },
+    {
+      "id": "TC-21",
+      "ac": [
+        "AC5b"
+      ],
+      "type": "happy",
+      "title": "\"−\" lowers quantity by one",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka",
+        "Click Cart",
+        "Press \"+\" twice (3)",
+        "Press \"−\""
+      ],
+      "expected": "Quantity 2",
+      "actual": "Quantity 2, line ₹300",
+      "status": "pass"
+    },
+    {
+      "id": "TC-22",
+      "ac": [
+        "AC5c"
+      ],
+      "type": "boundary",
+      "title": "\"−\" at quantity 2 gives 1",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka",
+        "Click Cart",
+        "Press \"+\" (2)",
+        "Press \"−\""
+      ],
+      "expected": "Quantity 1, dish still in cart",
+      "actual": "Quantity 1, line ₹150, dish still listed",
+      "status": "pass"
+    },
+    {
+      "id": "TC-23",
+      "ac": [
+        "AC5c"
+      ],
+      "type": "boundary",
+      "title": "\"−\" at quantity 1 removes the dish",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka",
+        "Click Cart",
+        "Press \"−\" at quantity 1"
+      ],
+      "expected": "Dal Tadka is removed from the cart; quantity never shows below 1",
+      "actual": "Dal Tadka stays in the cart with quantity 0 and line total ₹0; Subtotal ₹0, Delivery fee ₹40, Total ₹40. Second run (Masala Chai at 1): quantity 0, ₹0, still listed",
+      "status": "fail",
+      "screenshot": "shots/TC-23.png"
+    },
+    {
+      "id": "TC-24",
+      "ac": [
+        "AC5d"
+      ],
+      "type": "happy",
+      "title": "Remove deletes the dish",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka and Masala Chai",
+        "Click Cart",
+        "Press \"+\" on Dal Tadka twice",
+        "Click Remove on Dal Tadka"
+      ],
+      "expected": "Dal Tadka gone, Masala Chai still there",
+      "actual": "Dal Tadka line gone; Masala Chai × 1 remains",
+      "status": "pass"
+    },
+    {
+      "id": "TC-25",
+      "ac": [
+        "AC5a",
+        "AC4c"
+      ],
+      "type": "state",
+      "title": "\"+\" pressed 10 times",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Masala Chai",
+        "Click Cart",
+        "Press \"+\" 10 times"
+      ],
+      "expected": "Quantity 11, subtotal ₹330, badge 11",
+      "actual": "Quantity 11, line ₹330, Subtotal ₹330 (correct) but the badge shows 1",
+      "status": "fail"
+    },
+    {
+      "id": "TC-26",
+      "ac": [
+        "AC6"
+      ],
+      "type": "happy",
+      "title": "Subtotal for one dish × quantity",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka (₹150)",
+        "Click Cart",
+        "Press \"+\" twice (3)"
+      ],
+      "expected": "Subtotal ₹450",
+      "actual": "Subtotal ₹450 (₹300 at quantity 2, updated on each press)",
+      "status": "pass"
+    },
+    {
+      "id": "TC-27",
+      "ac": [
+        "AC6"
+      ],
+      "type": "consistency",
+      "title": "Subtotal for several dishes",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka and Masala Chai",
+        "Click Cart",
+        "Press \"+\" on Dal Tadka twice"
+      ],
+      "expected": "Subtotal = 3 × ₹150 + 1 × ₹30 = ₹480",
+      "actual": "Subtotal ₹480",
+      "status": "pass"
+    },
+    {
+      "id": "TC-28",
+      "ac": [
+        "AC6"
+      ],
+      "type": "state",
+      "title": "Subtotal updates after Remove",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka (₹150) and Masala Chai (₹30)",
+        "Click Cart (Subtotal ₹180)",
+        "Click Remove on Dal Tadka"
+      ],
+      "expected": "Subtotal updates straight away to ₹30 (Total ₹70)",
+      "actual": "Cart lists only Masala Chai × 1 (₹30) but the summary still says Subtotal ₹180, Delivery fee ₹40, Total ₹220. Same with Dal Tadka × 3: Subtotal stayed ₹480 instead of ₹30. The summary corrects itself on the next \"+\" press; \"Proceed to checkout\" showed \"Amount to pay: ₹70\"",
+      "status": "fail",
+      "screenshot": "shots/TC-28.png"
+    },
+    {
+      "id": "TC-29",
+      "ac": [
+        "AC7a"
+      ],
+      "type": "happy",
+      "title": "Delivery ₹40 below ₹500",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka",
+        "Click Cart"
+      ],
+      "expected": "Delivery fee ₹40",
+      "actual": "Subtotal ₹150, Delivery fee ₹40",
+      "status": "pass"
+    },
+    {
+      "id": "TC-30",
+      "ac": [
+        "AC7b"
+      ],
+      "type": "boundary",
+      "title": "Subtotal exactly ₹500 is free delivery",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Paneer Butter Masala (₹250) twice",
+        "Click Cart"
+      ],
+      "expected": "Delivery is free (\"free when the subtotal is ₹500 or more\"); Total ₹500",
+      "actual": "Subtotal ₹500, Delivery fee ₹40, Total ₹540. Second run with Veg Biryani ₹200 + Butter Chicken ₹300: Subtotal ₹500, Delivery fee ₹40, Total ₹540",
+      "status": "fail",
+      "screenshot": "shots/TC-30.png"
+    },
+    {
+      "id": "TC-31",
+      "ac": [
+        "AC7a"
+      ],
+      "type": "boundary",
+      "title": "Subtotal ₹490 pays delivery",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Egg Curry (₹180), Chicken Biryani (₹280), Masala Chai (₹30)",
+        "Click Cart"
+      ],
+      "expected": "Delivery fee ₹40",
+      "actual": "Subtotal ₹490, Delivery fee ₹40, Total ₹530",
+      "status": "pass"
+    },
+    {
+      "id": "TC-32",
+      "ac": [
+        "AC7b"
+      ],
+      "type": "boundary",
+      "title": "Subtotal ₹510 is free delivery",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Veg Biryani (₹200), Chicken Biryani (₹280), Masala Chai (₹30)",
+        "Click Cart"
+      ],
+      "expected": "Delivery free",
+      "actual": "Subtotal ₹510, Delivery fee \"Free\", Total ₹510",
+      "status": "pass"
+    },
+    {
+      "id": "TC-33",
+      "ac": [
+        "AC7b",
+        "AC7a"
+      ],
+      "type": "state",
+      "title": "Fee returns when subtotal drops under ₹500",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Paneer Butter Masala twice and Masala Chai (₹530, Free)",
+        "Click Cart",
+        "Press \"−\" on Paneer Butter Masala"
+      ],
+      "expected": "Delivery fee back to ₹40",
+      "actual": "Subtotal ₹280, Delivery fee ₹40, Total ₹320",
+      "status": "pass"
+    },
+    {
+      "id": "TC-34",
+      "ac": [
+        "AC8a"
+      ],
+      "type": "happy",
+      "title": "WELCOME10 takes 10% off",
+      "steps": [
+        "Open http://localhost:4173",
+        "Build a ₹490 cart (Egg Curry, Chicken Biryani, Masala Chai)",
+        "Click Cart",
+        "Type WELCOME10, click Apply"
+      ],
+      "expected": "Discount ₹49",
+      "actual": "\"Coupon applied: 10% off\"; Discount −₹49; Total ₹481",
+      "status": "pass"
+    },
+    {
+      "id": "TC-35",
+      "ac": [
+        "AC8b"
+      ],
+      "type": "state",
+      "title": "Coupon can be applied only once",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Veg Biryani (₹200)",
+        "Click Cart",
+        "Type WELCOME10, click Apply",
+        "Click Apply again"
+      ],
+      "expected": "Discount stays ₹20 (10%)",
+      "actual": "Discount −₹20 after the first Apply, −₹40 after the second; Total ₹200. On a ₹490 cart: −₹49 → −₹98 → −₹147 (Total ₹383) on three presses",
+      "status": "fail",
+      "screenshot": "shots/TC-35.png"
+    },
+    {
+      "id": "TC-36",
+      "ac": [
+        "AC8c"
+      ],
+      "type": "copy",
+      "title": "Invalid coupon message",
+      "steps": [
+        "Open http://localhost:4173",
+        "Build a ₹490 cart",
+        "Click Cart",
+        "Type FOO, click Apply"
+      ],
+      "expected": "\"Invalid coupon code\"; totals unchanged",
+      "actual": "\"Invalid coupon code\"; Subtotal ₹490, Discount −₹0, Delivery fee ₹40, Total ₹530",
+      "status": "pass"
+    },
+    {
+      "id": "TC-37",
+      "ac": [
+        "AC8c"
+      ],
+      "type": "negative",
+      "title": "Blank and near-miss codes",
+      "steps": [
+        "Open http://localhost:4173",
+        "Build a ₹490 cart",
+        "Click Cart",
+        "Apply in turn: blank, WELCOME, WELCOME100, WELCOME20"
+      ],
+      "expected": "Each shows \"Invalid coupon code\"; nothing changes",
+      "actual": "Each showed \"Invalid coupon code\"; Discount stayed −₹0, Total ₹530",
+      "status": "pass"
+    },
+    {
+      "id": "TC-38",
+      "ac": [
+        "AC8c"
+      ],
+      "type": "state",
+      "title": "Invalid code after a valid coupon changes nothing",
+      "steps": [
+        "Open http://localhost:4173",
+        "Build a ₹490 cart",
+        "Click Cart",
+        "Apply WELCOME10",
+        "Apply FOO"
+      ],
+      "expected": "\"Invalid coupon code\"; discount unchanged",
+      "actual": "\"Invalid coupon code\"; the discount shown before (−₹147 after the repeated Apply of TC-35) and Total ₹383 did not change",
+      "status": "pass"
+    },
+    {
+      "id": "TC-39",
+      "ac": [
+        "AC8a",
+        "AC6"
+      ],
+      "type": "state",
+      "title": "Discount follows cart changes",
+      "steps": [
+        "Open http://localhost:4173",
+        "Build a ₹510 cart (Veg Biryani, Chicken Biryani, Masala Chai)",
+        "Click Cart",
+        "Apply WELCOME10 once",
+        "Press \"+\" on Masala Chai"
+      ],
+      "expected": "Discount = 10% of the new subtotal (₹54 of ₹540)",
+      "actual": "Discount −₹51 at ₹510, then −₹54 at ₹540; Total ₹486",
+      "status": "pass"
+    },
+    {
+      "id": "TC-40",
+      "ac": [
+        "AC9"
+      ],
+      "type": "consistency",
+      "title": "Total without coupon, with fee",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka",
+        "Click Cart"
+      ],
+      "expected": "Total = 150 − 0 + 40 = ₹190",
+      "actual": "Total ₹190",
+      "status": "pass"
+    },
+    {
+      "id": "TC-41",
+      "ac": [
+        "AC9"
+      ],
+      "type": "consistency",
+      "title": "Total with coupon and fee",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Veg Biryani (₹200)",
+        "Click Cart",
+        "Apply WELCOME10 once"
+      ],
+      "expected": "Total = 200 − 20 + 40 = ₹220",
+      "actual": "Subtotal ₹200, Discount −₹20, Delivery fee ₹40, Total ₹220",
+      "status": "pass"
+    },
+    {
+      "id": "TC-42",
+      "ac": [
+        "AC9",
+        "AC7b"
+      ],
+      "type": "boundary",
+      "title": "Total with coupon when subtotal ≥ ₹500",
+      "steps": [
+        "Open http://localhost:4173",
+        "Build a ₹510 cart",
+        "Click Cart",
+        "Apply WELCOME10 once"
+      ],
+      "expected": "Fee is decided by the subtotal, so delivery is free; Total = 510 − 51 = ₹459",
+      "actual": "Subtotal ₹510, Discount −₹51, Delivery fee \"Free\", Total ₹459",
+      "status": "pass"
+    },
+    {
+      "id": "TC-43",
+      "ac": [
+        "AC10a",
+        "AC10e"
+      ],
+      "type": "negative",
+      "title": "All four fields blank",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Masala Chai",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Leave all fields blank, click \"Place order\""
+      ],
+      "expected": "Four errors, each under its own field: \"Name is required\", \"Enter a 10-digit phone number\", \"Enter a valid email address\", \"Enter a 6-digit pincode\"; no order",
+      "actual": "No order placed. Name, phone and email show the right messages. Under Pincode the message is \"Enter a 10-digit phone number\"",
+      "status": "fail",
+      "screenshot": "shots/TC-43.png"
+    },
+    {
+      "id": "TC-44",
+      "ac": [
+        "AC10b"
+      ],
+      "type": "negative",
+      "title": "Name of only spaces",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Masala Chai",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Fill Full name with three spaces, Phone \"9876543210\", Email \"name@example.com\", Pincode \"560001\"",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Name is required\" under Full name; order not placed",
+      "actual": "No error. Order placed: \"Order number: TE-5675\", \"Delivering to: , 560001\". Second run: TE-4365, same result",
+      "status": "fail",
+      "screenshot": "shots/TC-44.png"
+    },
+    {
+      "id": "TC-45",
+      "ac": [
+        "AC10c"
+      ],
+      "type": "boundary",
+      "title": "Phone with 9 digits",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Masala Chai",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Fill Full name \"Asha Rao\", Phone \"987654321\", Email \"name@example.com\", Pincode \"560001\"",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Enter a 10-digit phone number\" under Phone number; order not placed",
+      "actual": "No error. Order placed: \"Order number: TE-4852\". Second run: TE-2010",
+      "status": "fail",
+      "screenshot": "shots/TC-45.png"
+    },
+    {
+      "id": "TC-46",
+      "ac": [
+        "AC10c"
+      ],
+      "type": "boundary",
+      "title": "Phone with 11 digits",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Masala Chai",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Fill Full name \"Asha Rao\", Phone \"98765432101\", Email \"name@example.com\", Pincode \"560001\"",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Enter a 10-digit phone number\" under Phone number; order not placed",
+      "actual": "No error. Order placed: \"Order number: TE-3225\". Second run: TE-9586",
+      "status": "fail",
+      "screenshot": "shots/TC-46.png"
+    },
+    {
+      "id": "TC-47",
+      "ac": [
+        "AC10c"
+      ],
+      "type": "negative",
+      "title": "Phone of 10 characters with letters",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Veg Biryani",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Fill Phone \"98765abcde\" (run together with an invalid email so no order could go through)",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Enter a 10-digit phone number\" under Phone number; order not placed",
+      "actual": "\"Enter a 10-digit phone number\" under Phone number; no order",
+      "status": "pass"
+    },
+    {
+      "id": "TC-48",
+      "ac": [
+        "AC10d"
+      ],
+      "type": "negative",
+      "title": "Email in wrong formats",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Veg Biryani",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Other fields valid",
+        "Try Email \"name\", \"name@\", \"@example.com\", \"na me@example.com\", pressing \"Place order\" each time"
+      ],
+      "expected": "Each: \"Enter a valid email address\" under Email; order not placed",
+      "actual": "All four showed \"Enter a valid email address\" under Email and no order was placed. (\"name@example\", with no dot, was accepted and the order placed; the story does not say whether that is valid, see questions)",
+      "status": "pass"
+    },
+    {
+      "id": "TC-49",
+      "ac": [
+        "AC10e"
+      ],
+      "type": "boundary",
+      "title": "Pincode with 5 digits",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Veg Biryani",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Fill Pincode \"56000\"",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Enter a 6-digit pincode\" under Pincode; order not placed",
+      "actual": "No order, but the message under Pincode is \"Enter a 10-digit phone number\"",
+      "status": "fail",
+      "screenshot": "shots/TC-43.png"
+    },
+    {
+      "id": "TC-50",
+      "ac": [
+        "AC10e"
+      ],
+      "type": "boundary",
+      "title": "Pincode with 7 digits",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Veg Biryani",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Fill Pincode \"5600011\"",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Enter a 6-digit pincode\" under Pincode; order not placed",
+      "actual": "No order, but the message under Pincode is \"Enter a 10-digit phone number\"",
+      "status": "fail",
+      "screenshot": "shots/TC-43.png"
+    },
+    {
+      "id": "TC-51",
+      "ac": [
+        "AC10e"
+      ],
+      "type": "negative",
+      "title": "Pincode of 6 characters with a letter",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Veg Biryani",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Fill Pincode \"56A001\"",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Enter a 6-digit pincode\" under Pincode; order not placed",
+      "actual": "No order, but the message under Pincode is \"Enter a 10-digit phone number\"",
+      "status": "fail",
+      "screenshot": "shots/TC-43.png"
+    },
+    {
+      "id": "TC-52",
+      "ac": [
+        "AC10a"
+      ],
+      "type": "state",
+      "title": "Errors clear once fixed",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Veg Biryani",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Click \"Place order\" with blank fields (errors show)",
+        "Fix the fields one round at a time, pressing \"Place order\" each time"
+      ],
+      "expected": "Each error disappears once its field is valid; order goes through when all are valid",
+      "actual": "Errors disappeared field by field as each was corrected; with all four valid the order was placed",
+      "status": "pass"
+    },
+    {
+      "id": "TC-53",
+      "ac": [
+        "AC10a",
+        "AC11"
+      ],
+      "type": "happy",
+      "title": "Valid details place the order",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Veg Biryani",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Fill Full name \"Asha Rao\", Phone number \"9876543210\", Email \"name@example.com\", Pincode \"560001\"",
+        "Click \"Place order\""
+      ],
+      "expected": "Confirmation with an order number",
+      "actual": "\"Order placed 🎉\", \"Order number: TE-4284\", \"Delivering to: Asha Rao, 560001\"",
+      "status": "pass"
+    },
+    {
+      "id": "TC-54",
+      "ac": [
+        "AC11"
+      ],
+      "type": "consistency",
+      "title": "Confirmation lists the dishes and quantities ordered",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Veg Biryani, Chicken Biryani, Masala Chai",
+        "Click Cart",
+        "Press \"+\" on Masala Chai",
+        "Checkout with valid details",
+        "Click \"Place order\""
+      ],
+      "expected": "1 × Veg Biryani, 1 × Chicken Biryani, 2 × Masala Chai",
+      "actual": "\"1 × Veg Biryani\", \"1 × Chicken Biryani\", \"2 × Masala Chai\"",
+      "status": "pass",
+      "screenshot": "shots/TC-54.png"
+    },
+    {
+      "id": "TC-55",
+      "ac": [
+        "AC11"
+      ],
+      "type": "consistency",
+      "title": "Total paid equals checkout total (no coupon, with fee)",
+      "steps": [
+        "Open http://localhost:4173",
+        "Click Add on Masala Chai (₹30)",
+        "Click Cart",
+        "Click \"Proceed to checkout\"",
+        "Note \"Amount to pay\"",
+        "Fill the form",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Total paid\" equals the ₹70 shown at checkout",
+      "actual": "Checkout \"Amount to pay: ₹70\"; confirmation \"Total paid: ₹30\" (seen on five separate orders of one Masala Chai)",
+      "status": "fail",
+      "screenshot": "shots/TC-44.png"
+    },
+    {
+      "id": "TC-56",
+      "ac": [
+        "AC11"
+      ],
+      "type": "consistency",
+      "title": "Total paid equals checkout total (coupon, with fee)",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Veg Biryani (₹200)",
+        "Click Cart",
+        "Apply WELCOME10 once (Total ₹220)",
+        "Click \"Proceed to checkout\" (\"Amount to pay: ₹220\")",
+        "Fill Full name \"Asha Rao\", Phone number \"9876543210\", Email \"name@example.com\", Pincode \"560001\"",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Total paid\" equals ₹220",
+      "actual": "Cart Total ₹220, checkout \"Amount to pay: ₹220\", confirmation \"Total paid: ₹180\"",
+      "status": "fail",
+      "screenshot": "shots/TC-56.png"
+    },
+    {
+      "id": "TC-57",
+      "ac": [
+        "AC11"
+      ],
+      "type": "consistency",
+      "title": "Total paid equals checkout total (free delivery)",
+      "steps": [
+        "Open http://localhost:4173",
+        "Build a ₹540 cart, apply WELCOME10 once (Total ₹486, delivery Free)",
+        "Checkout with valid details",
+        "Click \"Place order\""
+      ],
+      "expected": "\"Total paid\" equals ₹486",
+      "actual": "Checkout \"Amount to pay: ₹486\"; confirmation \"Total paid: ₹486\"",
+      "status": "pass",
+      "screenshot": "shots/TC-54.png"
+    },
+    {
+      "id": "TC-58",
+      "ac": [
+        "AC12"
+      ],
+      "type": "happy",
+      "title": "Cart empty and badge 0 after an order",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Veg Biryani, Chicken Biryani, Masala Chai (× 2)",
+        "Place the order with valid details",
+        "Read the badge on the confirmation",
+        "Click \"Back to menu\", then Cart"
+      ],
+      "expected": "Cart is empty and the badge shows 0",
+      "actual": "Badge still shows 3 on the confirmation and on the menu. The cart still holds Veg Biryani × 1, Chicken Biryani × 1, Masala Chai × 2, Subtotal ₹540, Total ₹486. Every later order showed the same (badge stayed 1 after each one-dish order)",
+      "status": "fail",
+      "screenshot": "shots/TC-58.png"
+    },
+    {
+      "id": "TC-59",
+      "ac": [
+        "AC12",
+        "AC8b"
+      ],
+      "type": "state",
+      "title": "A second order starts clean",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Veg Biryani, apply WELCOME10, place the order with valid details",
+        "Click \"Back to menu\"",
+        "Click Add on Masala Chai",
+        "Click Cart"
+      ],
+      "expected": "Cart holds only Masala Chai × 1, no discount",
+      "actual": "Cart holds Veg Biryani × 1 (from the finished order) and Masala Chai × 1; \"Coupon applied: 10% off\" still shown; Subtotal ₹230, Discount −₹23, Total ₹247; badge 2",
+      "status": "fail",
+      "screenshot": "shots/TC-58.png"
+    },
+    {
+      "id": "TC-60",
+      "ac": [
+        "AC10a"
+      ],
+      "type": "negative",
+      "title": "Checkout with an empty cart",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka and Masala Chai",
+        "Click Cart",
+        "Remove both dishes"
+      ],
+      "expected": "Story is silent; an order with no dishes should not be possible",
+      "actual": "\"Your cart is empty.\" and the \"Proceed to checkout\" button is disabled",
+      "status": "pass"
+    },
+    {
+      "id": "TC-61",
+      "ac": [
+        "AC5c"
+      ],
+      "type": "exploratory",
+      "title": "\"−\" pressed again below zero",
+      "steps": [
+        "Open http://localhost:4173",
+        "Add Dal Tadka",
+        "Click Cart",
+        "Press \"−\" twice"
+      ],
+      "expected": "Quantity never goes below 1",
+      "actual": "Quantity −1, line total ₹-150, Subtotal ₹-150, Delivery fee ₹40, Total ₹-110 (the second press was run once; the first press to 0 was seen twice)",
+      "status": "fail",
+      "screenshot": "shots/TC-23.png"
+    }
+  ],
+  "bugs": [
+    {
+      "id": "BUG-01",
+      "title": "\"Total paid\" on the confirmation leaves out the ₹40 delivery fee",
+      "severity": "critical",
+      "ac": "AC11",
+      "cases": [
+        "TC-55",
+        "TC-56"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Veg Biryani (₹200)",
+        "3. Click Cart",
+        "4. Type WELCOME10 in Coupon code and click Apply once (Total ₹220)",
+        "5. Click \"Proceed to checkout\" (shows \"Amount to pay: ₹220\")",
+        "6. Fill Full name \"Asha Rao\", Phone number \"9876543210\", Email \"name@example.com\", Pincode \"560001\"",
+        "7. Click \"Place order\""
+      ],
+      "expected": "After a successful order the customer sees an order number, the dishes ordered with quantities, and a \"Total paid\" equal to the total shown at checkout.",
+      "actual": "Checkout says \"Amount to pay: ₹220\"; confirmation says \"Total paid: ₹180\". Without a coupon, one Masala Chai: \"Amount to pay: ₹70\" then \"Total paid: ₹30\". With free delivery the two match (₹486 and ₹486), so the difference is exactly the ₹40 fee.",
+      "impact": "Every customer whose order is under ₹500 sees a paid amount ₹40 lower than the amount they agreed to at checkout; the receipt cannot be trusted.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-56.png"
+    },
+    {
+      "id": "BUG-02",
+      "title": "WELCOME10 can be applied again and again; each Apply adds another 10% off",
+      "severity": "critical",
+      "ac": "AC8b",
+      "cases": [
+        "TC-35"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Veg Biryani (₹200)",
+        "3. Click Cart",
+        "4. Type WELCOME10 in Coupon code and click Apply",
+        "5. Click Apply again"
+      ],
+      "expected": "A coupon can be applied only once per order.",
+      "actual": "Discount −₹20 after the first Apply and −₹40 after the second (Total ₹200). On a ₹490 cart three presses gave −₹49, −₹98, −₹147 (Total ₹383).",
+      "impact": "Any customer can keep pressing Apply and cut the bill by 10% each time; the restaurant loses money on every such order.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-35.png"
+    },
+    {
+      "id": "BUG-03",
+      "title": "Delivery is charged ₹40 when the subtotal is exactly ₹500",
+      "severity": "critical",
+      "ac": "AC7b",
+      "cases": [
+        "TC-30"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Paneer Butter Masala (₹250) twice",
+        "3. Click Cart"
+      ],
+      "expected": "Delivery is free when the subtotal is ₹500 or more.",
+      "actual": "Subtotal ₹500, Delivery fee ₹40, Total ₹540. Same with Veg Biryani ₹200 + Butter Chicken ₹300. At ₹510 and ₹530 the fee is \"Free\"; at ₹490 it is ₹40.",
+      "impact": "Customers who order exactly ₹500 are overcharged ₹40.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-30.png"
+    },
+    {
+      "id": "BUG-04",
+      "title": "Cart, badge and coupon are not cleared after an order is placed",
+      "severity": "major",
+      "ac": "AC12",
+      "cases": [
+        "TC-58",
+        "TC-59"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Veg Biryani",
+        "3. Click Cart, then \"Proceed to checkout\"",
+        "4. Fill Full name \"Asha Rao\", Phone number \"9876543210\", Email \"name@example.com\", Pincode \"560001\"",
+        "5. Click \"Place order\"",
+        "6. Read the cart badge",
+        "7. Click \"Back to menu\", then Cart"
+      ],
+      "expected": "After an order is placed, the cart is empty and the cart badge shows 0.",
+      "actual": "After \"Order placed 🎉\" the badge still shows the old count (1; 3 for a three-dish order) and the cart still lists the ordered dishes with their totals. The coupon also stays: adding Masala Chai afterwards gave Veg Biryani × 1 + Masala Chai × 1, \"Coupon applied: 10% off\", Discount −₹23, Total ₹247.",
+      "impact": "A returning customer re-orders the previous meal by accident, and the single-use coupon carries over to the next order.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-58.png"
+    },
+    {
+      "id": "BUG-05",
+      "title": "\"−\" at quantity 1 leaves the dish in the cart at quantity 0, then goes negative",
+      "severity": "major",
+      "ac": "AC5c",
+      "cases": [
+        "TC-23",
+        "TC-61"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Dal Tadka",
+        "3. Click Cart",
+        "4. Press \"−\" on Dal Tadka (quantity 1)",
+        "5. Press \"−\" again"
+      ],
+      "expected": "Quantity never goes below 1: pressing \"−\" at quantity 1 removes the dish.",
+      "actual": "After the first press: Dal Tadka still listed, quantity 0, line ₹0, Subtotal ₹0, Total ₹40. After the second press (run once): quantity -1, line ₹-150, Subtotal ₹-150, Total ₹-110.",
+      "impact": "Customers see zero and negative quantities and a negative bill; a negative line can also be used to pull the total down.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-23.png"
+    },
+    {
+      "id": "BUG-06",
+      "title": "Cart badge counts different dishes, not total quantity",
+      "severity": "major",
+      "ac": "AC4c",
+      "cases": [
+        "TC-16",
+        "TC-18",
+        "TC-25"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Dal Tadka twice",
+        "3. Click Add on Masala Chai once",
+        "4. Read the cart badge"
+      ],
+      "expected": "The cart badge in the header shows the total quantity of all dishes in the cart.",
+      "actual": "Badge shows 2; the cart holds Dal Tadka × 2 and Masala Chai × 1 (3 items). With one dish the badge stays at 1 whether its quantity is 2, 3 or 11.",
+      "impact": "The header understates how much is in the cart whenever a dish is ordered more than once.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-16.png"
+    },
+    {
+      "id": "BUG-07",
+      "title": "Subtotal, delivery fee and total are not refreshed after \"Remove\"",
+      "severity": "major",
+      "ac": "AC6",
+      "cases": [
+        "TC-28"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Dal Tadka (₹150) and on Masala Chai (₹30)",
+        "3. Click Cart (Subtotal ₹180)",
+        "4. Click Remove on Dal Tadka"
+      ],
+      "expected": "Subtotal is the sum of price × quantity for every dish in the cart. It updates straight away after every cart change.",
+      "actual": "Only Masala Chai × 1 (₹30) is listed but the summary still says Subtotal ₹180, Delivery fee ₹40, Total ₹220. After removing every dish the cart says \"Your cart is empty.\" with Subtotal ₹300, Total ₹340. The next \"+\" press, or opening checkout (\"Amount to pay: ₹70\"), shows the right amount.",
+      "impact": "After removing a dish the customer sees the old, higher bill in the cart and may think the removal did not work.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-28.png"
+    },
+    {
+      "id": "BUG-08",
+      "title": "Search is case-sensitive",
+      "severity": "major",
+      "ac": "AC2b",
+      "cases": [
+        "TC-04",
+        "TC-05"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Type \"BIRYANI\" in Search dishes",
+        "3. Clear it and type \"biryani\""
+      ],
+      "expected": "The search ignores upper and lower case.",
+      "actual": "\"No dishes found.\" for \"BIRYANI\", \"bIrYaNi\" and \"biryani\". Only \"Biryani\", typed exactly as on the menu, lists Veg Biryani and Chicken Biryani.",
+      "impact": "Customers who type in lower case or capitals are told the dish does not exist.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-04.png"
+    },
+    {
+      "id": "BUG-09",
+      "title": "\"Veg only\" still shows Egg Curry",
+      "severity": "major",
+      "ac": "AC3",
+      "cases": [
+        "TC-10",
+        "TC-11"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Tick \"Veg only\""
+      ],
+      "expected": "Ticking \"Veg only\" hides every dish that is not vegetarian. Egg dishes are not vegetarian.",
+      "actual": "Counter says \"7 dishes\" and Egg Curry ₹180, itself marked \"Non-veg\", is listed with the six Veg dishes. Chicken Biryani and Butter Chicken are hidden.",
+      "impact": "Vegetarian customers who rely on the filter are offered an egg dish.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-11.png"
+    },
+    {
+      "id": "BUG-10",
+      "title": "A name made only of spaces is accepted and the order is placed",
+      "severity": "major",
+      "ac": "AC10b",
+      "cases": [
+        "TC-44"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Masala Chai",
+        "3. Click Cart",
+        "4. Click \"Proceed to checkout\"",
+        "5. Type three spaces in Full name; Phone \"9876543210\", Email \"name@example.com\", Pincode \"560001\"",
+        "6. Click \"Place order\""
+      ],
+      "expected": "Full name: must not be blank or only spaces → \"Name is required\"",
+      "actual": "No \"Name is required\". Confirmation: \"Order number: TE-5675\", \"Delivering to: , 560001\" (second run TE-4365). A completely empty name is rejected correctly.",
+      "impact": "Orders reach the restaurant with no customer name.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-44.png"
+    },
+    {
+      "id": "BUG-11",
+      "title": "Phone numbers with 9 or 11 digits are accepted",
+      "severity": "major",
+      "ac": "AC10c",
+      "cases": [
+        "TC-45",
+        "TC-46"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Masala Chai",
+        "3. Click Cart",
+        "4. Click \"Proceed to checkout\"",
+        "5. Fill Full name \"Asha Rao\", Phone \"987654321\" (9 digits), Email \"name@example.com\", Pincode \"560001\"",
+        "6. Click \"Place order\"",
+        "7. Repeat from the start with Phone \"98765432101\" (11 digits)"
+      ],
+      "expected": "Phone number: exactly 10 digits → \"Enter a 10-digit phone number\"",
+      "actual": "No \"Enter a 10-digit phone number\" in either case; the order is placed (TE-4852 and TE-2010 with 9 digits, TE-3225 and TE-9586 with 11). Blank and \"98765abcde\" are rejected correctly.",
+      "impact": "Orders are accepted with phone numbers the rider cannot call.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-45.png"
+    },
+    {
+      "id": "BUG-12",
+      "title": "Pincode error shows the phone message",
+      "severity": "minor",
+      "ac": "AC10e",
+      "cases": [
+        "TC-43",
+        "TC-49",
+        "TC-50",
+        "TC-51"
+      ],
+      "steps": [
+        "1. Open http://localhost:4173",
+        "2. Click Add on Masala Chai",
+        "3. Click Cart",
+        "4. Click \"Proceed to checkout\"",
+        "5. Leave Pincode blank (or type \"56000\", \"5600011\", \"56A001\")",
+        "6. Click \"Place order\""
+      ],
+      "expected": "Pincode: exactly 6 digits → \"Enter a 6-digit pincode\"",
+      "actual": "The message under Pincode reads \"Enter a 10-digit phone number\" instead of \"Enter a 6-digit pincode\". The check itself works: the order is blocked for blank, 5 digits, 7 digits and letters, and 560001 is accepted.",
+      "impact": "Customers with a wrong pincode are told to fix their phone number and cannot tell what is wrong.",
+      "reproduced": "2 of 2",
+      "screenshot": "shots/TC-43.png"
+    }
+  ],
+  "questions": [
+    "Is an email with no dot in the domain valid? \"name@example\" was accepted and the order was placed; the story only gives name@example.com as an example.",
+    "Should the coupon code ignore case and surrounding spaces (welcome10, \" WELCOME10 \")? Not tested as a bug because the story does not say.",
+    "When a coupon brings the amount payable under ₹500 (subtotal ₹510, discount ₹51), delivery stays free. Is the ₹500 threshold meant to be checked on the subtotal before discount, as the app does?",
+    "Should \"Proceed to checkout\" be blocked for an empty cart? The app disables the button; the story does not mention it.",
+    "The counter reads \"1 dishes\" for a single result. Should it say \"1 dish\"?",
+    "Should a name have a minimum length or allowed characters? A one-letter name (\"A\") is accepted.",
+    "Should the search trim spaces or match on price/veg mark? Today it matches the dish name only.",
+    "The search box hint suggests lower-case text, which currently returns \"No dishes found.\" because of BUG-08. Should the hint stay once the search is fixed?"
+  ]
+}
