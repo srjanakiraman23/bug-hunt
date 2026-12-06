@@ -54,7 +54,7 @@ Teammates: (add names here)
 
 ## Link to your project
 
-(your GitHub repo URL)
+https://github.com/srjanakiraman23/bug-hunt
 
 ## Screenshots
 
